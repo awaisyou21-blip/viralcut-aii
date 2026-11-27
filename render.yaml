@@ -1,0 +1,50 @@
+# ViralCut AI — Render Blueprint (free tier, NO card required)
+#
+# Deploys the FastAPI backend (backend/main.py) + the pre-built React
+# frontend (frontend/dist/, served by the backend at "/") as a Render
+# Web Service using the Dockerfile at the repo root.
+#
+# This is the no-card fallback after Hugging Face Docker Spaces went
+# paid-only and Northflank asked for a card. See RENDER_DEPLOY.md for
+# the steps and the honest limits.
+#
+# How to use it (Blueprint deploy):
+#   Render Dashboard -> New -> Blueprint -> connect the repo
+#   awaisyou21-blip/viralcut-aii -> Render reads this file and creates
+#   the service below. No card is needed for the Free plan.
+#
+# Verified against the code on 2026-11-27:
+#   - GET /api/system/status exists in backend/main.py, so it is used
+#     as the health check. NOTE: that handler does `import torch` on
+#     its first call, which is the heaviest single moment on a 512 MB
+#     instance. If health checks fail / the service OOM-loops at
+#     startup, change healthCheckPath below to "/" (the frontend,
+#     which needs no torch import) and redeploy.
+#   - The Python code reads NO environment variables at all (no
+#     os.environ / os.getenv anywhere in backend/). PORT is read only
+#     by the Dockerfile's CMD shell: `uvicorn ... --port ${PORT:-7860}`.
+#     The Dockerfile also has ENV PORT=7860 as its local default.
+#     PORT=7860 is pinned here to match that default. Render normally
+#     injects its own PORT; if the service fails its health check on
+#     Render, the first thing to try is DELETING the PORT env var
+#     below so Render's injected port is used instead.
+#   - Free plan has NO persistent disk, so no `disk:` block is set
+#     here (Render rejects disks on the Free plan). Everything in
+#     data/ (SQLite DB, downloads, clips) is ephemeral and is lost
+#     when the service spins down, restarts, or redeploys.
+
+services:
+  - type: web
+    name: viralcut-ai
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    repo: https://github.com/awaisyou21-blip/viralcut-aii
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/system/status
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "7860"
