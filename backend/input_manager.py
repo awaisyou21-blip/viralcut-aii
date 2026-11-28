@@ -115,6 +115,8 @@ class InputManager:
                 raise PermissionError("Target video is DRM protected or access restricted by platform policies.")
             elif "This video is unavailable" in err_msg or "Video unavailable" in err_msg:
                 raise PermissionError("This video is no longer available on YouTube (removed or made private). Please try a different public video link.")
+            elif "not a bot" in err_msg or "Sign in to confirm" in err_msg:
+                raise PermissionError("YouTube blocked this download with a bot check. Please try again later, or upload the video file instead.")
             elif "Private video" in err_msg or "Sign in" in err_msg:
                 raise PermissionError("Target video is private, restricted, or requires authentication.")
             raise RuntimeError(f"Media retrieval error: {err_msg}")
