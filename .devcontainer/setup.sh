@@ -25,7 +25,12 @@ if ! python3 -c "import torch" >/dev/null 2>&1; then
   # "No matching distribution found for flit_core" when it only looks
   # at the PyTorch index below.
   pip install --no-cache-dir "flit_core<4,>=3.11"
-  pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.1.0"
+  # --no-build-isolation: pip builds torch's deps (e.g. jinja2) using
+  # the already-installed flit_core above, instead of creating an
+  # isolated build env that re-downloads flit_core from the PyTorch
+  # CPU index only — flit_core is not on that index, so the isolated
+  # build fails with "No matching distribution found for flit_core".
+  pip install --no-cache-dir --no-build-isolation --index-url https://download.pytorch.org/whl/cpu "torch>=2.1.0"
 else
   echo "torch already installed."
 fi
