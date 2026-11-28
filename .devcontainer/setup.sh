@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# ViralCut AI — Codespaces environment setup (idempotent).
+# Runs automatically on Codespace creation (postCreateCommand) and on
+# every start (postStartCommand). Safe to run again by hand.
+# Installs: ffmpeg (apt), CPU-only torch (PyTorch CPU wheel index),
+# and the rest of requirements.txt minus the Windows-only `comtypes`
+# and the torch line (already installed CPU-only above).
+# Nothing is started here — start the app with ./codespaces-start.sh.
+set -e
+cd "$(dirname "$0")/.."
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  echo "Installing ffmpeg..."
+  sudo apt-get update
+  sudo apt-get install -y --no-install-recommends ffmpeg
+  sudo rm -rf /var/lib/apt/lists/*
+else
+  echo "ffmpeg already installed: $(command -v ffmpeg)"
+fi
+
+if ! python3 -c "import torch" >/dev/null 2>&1; then
+  echo "Installing CPU-only torch (this is the slow step, a few minutes)..."
+  pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.1.0"
+else
+  echo "torch already installed."
+fi
+
+# Same filtering as the Dockerfile: skip torch (done above) and
+# comtypes (Windows-only, never imported by the backend).
+grep -v -e '^torch' -e '^comtypes' requirements.txt > /tmp/requirements-linux.txt
+pip install --no-cache-dir -r /tmp/requirements-linux.txt
+
+mkdir -p data/downloads data/audio data/clips data/subtitles data/cache
+
+echo "Setup done. Start the app with: ./codespaces-start.sh"
