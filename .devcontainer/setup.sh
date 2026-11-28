@@ -20,6 +20,11 @@ fi
 
 if ! python3 -c "import torch" >/dev/null 2>&1; then
   echo "Installing CPU-only torch (this is the slow step, a few minutes)..."
+  # Build deps (e.g. flit_core) live on PyPI, NOT on the PyTorch CPU
+  # index, so install them from PyPI first — otherwise pip fails with
+  # "No matching distribution found for flit_core" when it only looks
+  # at the PyTorch index below.
+  pip install --no-cache-dir "flit_core<4,>=3.11"
   pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.1.0"
 else
   echo "torch already installed."

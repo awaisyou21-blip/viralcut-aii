@@ -32,7 +32,11 @@ WORKDIR /app
 #     imports (verified: no `import comtypes` anywhere in backend/).
 #     It is skipped so the Linux image build cannot fail on it.
 COPY requirements.txt .
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch>=2.1.0 \
+# flit_core (a torch build dependency) lives on PyPI, not on the
+# PyTorch CPU index — install it from PyPI first, or the torch step
+# below fails with "No matching distribution found for flit_core".
+RUN pip install --no-cache-dir "flit_core<4,>=3.11" \
+    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch>=2.1.0 \
     && grep -v -e '^torch' -e '^comtypes' requirements.txt > requirements-linux.txt \
     && pip install --no-cache-dir -r requirements-linux.txt
 
