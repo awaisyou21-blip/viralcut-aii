@@ -113,6 +113,8 @@ class InputManager:
             err_msg = str(e)
             if "DRM" in err_msg or "protected" in err_msg:
                 raise PermissionError("Target video is DRM protected or access restricted by platform policies.")
+            elif "This video is unavailable" in err_msg or "Video unavailable" in err_msg:
+                raise PermissionError("This video is no longer available on YouTube (removed or made private). Please try a different public video link.")
             elif "Private video" in err_msg or "Sign in" in err_msg:
                 raise PermissionError("Target video is private, restricted, or requires authentication.")
             raise RuntimeError(f"Media retrieval error: {err_msg}")
