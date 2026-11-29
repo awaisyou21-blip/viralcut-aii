@@ -54,9 +54,15 @@ class CaptionGenerator:
             font_size = 48
 
         # Font configuration based on language
-        # For Urdu, use Arial / Segoe UI / Tahoma which have native Arabic/Urdu unicode glyphs
+        # IMPORTANT: the .ass font MUST be installed in the container.
+        # libass (ffmpeg 4.3) silently draws NOTHING when the named font
+        # is missing — no error, exit 0, caption-less clip. The old
+        # "Montserrat, Arial, sans-serif" is not installed on Debian
+        # slim / Codespaces, so captions never appeared. "DejaVu Sans"
+        # is installed (fonts-dejavu-core, see Dockerfile / setup.sh)
+        # and was verified to render correctly.
         is_rtl = language in ["ur", "ar", "fa"]
-        font_name = "Segoe UI" if is_rtl else "Montserrat, Arial, sans-serif"
+        font_name = "DejaVu Sans" if is_rtl else "DejaVu Sans"
 
         # Style definitions (ASS hex color format: &HAABBGGRR)
         # White = &H00FFFFFF, Yellow = &H0000E6FF, Cyan = &H00FFE600, Black = &H00000000

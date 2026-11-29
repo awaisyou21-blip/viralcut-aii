@@ -18,6 +18,19 @@ else
   echo "ffmpeg already installed: $(command -v ffmpeg)"
 fi
 
+# Caption fonts (REQUIRED for burned-in captions): libass silently draws
+# nothing when the .ass font is not installed, so without these the clips
+# come out caption-less (verified 2026-11-29). DejaVu Sans is the font
+# backend/caption_generator.py requests.
+if ! fc-list 2>/dev/null | grep -qi "dejavu sans"; then
+  echo "Installing caption fonts..."
+  sudo apt-get update
+  sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation fontconfig
+  sudo rm -rf /var/lib/apt/lists/*
+else
+  echo "Caption fonts already installed."
+fi
+
 if ! python3 -c "import torch" >/dev/null 2>&1; then
   echo "Installing CPU-only torch (this is the slow step, a few minutes)..."
   # Build deps (e.g. flit_core) live on PyPI, NOT on the PyTorch CPU

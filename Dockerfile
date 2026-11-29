@@ -16,8 +16,13 @@ FROM python:3.10-slim
 
 # System packages: FFmpeg (video render / audio extract) and git (only
 # needed if the app itself shells out to git; kept minimal otherwise).
+# fonts-dejavu-core + fonts-liberation: REQUIRED for burned-in captions.
+# libass silently draws nothing when the .ass font is not installed, so
+# without these the clips come out caption-less (verified 2026-11-29).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
+    fonts-dejavu-core \
+    fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
