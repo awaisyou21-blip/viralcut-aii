@@ -71,8 +71,10 @@ class VideoRenderer:
 
         video_filter_arg = ",".join(v_filters)
 
-        # Audio filter: EBU R128 loudness normalization for broadcast-grade social audio
-        audio_filter_arg = "loudnorm=I=-14:LRA=7:TP=-1.5,aresample=48000"
+        # Audio filter: EBU R128 loudness normalization for broadcast-grade social audio.
+        # aresample needs an explicit channel layout: loudnorm drops the layout and
+        # ffmpeg 4.3 (Codespaces) then fails with "Cannot select channel layout".
+        audio_filter_arg = "loudnorm=I=-14:LRA=7:TP=-1.5,aresample=48000:ocl='stereo'"
 
         # Determine encoder: try hardware accelerated NVENC, fallback to libx264
         # We can attempt NVENC, and if it fails or isn't supported, fallback to libx264
