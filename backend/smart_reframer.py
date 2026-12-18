@@ -107,8 +107,11 @@ class SmartReframer:
 
         # Calculate target crop dimensions
         if aspect_ratio == "9:16":
-            target_h = src_height
-            target_w = int(src_height * (9.0 / 16.0))
+            # 1.15x zoom: crop a shorter window so faces appear closer
+            target_h = int(src_height / 1.15)
+            if target_h % 2 != 0:
+                target_h -= 1
+            target_w = int(target_h * (9.0 / 16.0))
             if target_w % 2 != 0:
                 target_w -= 1
         elif aspect_ratio == "1:1":
@@ -123,6 +126,7 @@ class SmartReframer:
 
         # Sample frames to find speaker centroid
         centers_x = []
+        centers_y = []
         cap = cv2.VideoCapture(str(video_path))
         if cap.isOpened():
             duration = end_time - start_time
@@ -141,6 +145,7 @@ class SmartReframer:
                     center = self.detect_face_center(resized)
                     if center:
                         centers_x.append(center[0])
+                        centers_y.append(center[1])
             cap.release()
 
         # Compute smoothed target X coordinate
@@ -164,7 +169,17 @@ class SmartReframer:
         if crop_x % 2 != 0:
             crop_x -= 1
 
-        crop_y = 0  # Standard top-aligned safe margin for portrait crop
+        # Zoomed crop: keep face in upper-middle, clamped inside frame
+        if centers_y:
+            median_y = float(np.median(centers_y))
+        else:
+            median_y = 0.4
+        pixel_center_y = int(median_y * src_height)
+        crop_y = int(pixel_center_y - (target_h * 0.38))
+        max_y = max(0, src_height - target_h)
+        crop_y = max(0, min(crop_y, max_y))
+        if crop_y % 2 != 0:
+            crop_y -= 1
 
         crop_filter = f"crop={target_w}:{target_h}:{crop_x}:{crop_y}"
 

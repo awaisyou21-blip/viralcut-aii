@@ -33,7 +33,7 @@ class SystemSettings(BaseModel):
     # Clip generation constraints
     default_target_duration: int = 15  # seconds
     min_clip_duration: float = 8.0     # seconds
-    max_clip_duration: float = 95.0    # seconds
+    max_clip_duration: float = 135.0    # seconds
     default_max_clips: int = 5
     
     # Video settings
